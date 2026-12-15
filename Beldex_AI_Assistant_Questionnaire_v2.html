@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Assistant – Client Requirement Questionnaire</title>
+<style>
+  :root { --ink:#1d2327; --muted:#5f6b73; --line:#dde3e6; --bg:#f5f7f6; --card:#fff; --accent:#1f5c4a; --accent-soft:#e6f0ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header.top { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:880px; margin:0 auto; padding:12px 20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .bar h1 { font-size:16px; margin:0; flex:1; min-width:200px; }
+  .progress { font-size:13px; color:var(--muted); }
+  .progress b { color:var(--accent); }
+  button { font:inherit; font-size:14px; padding:8px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:hover { filter:brightness(.96); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  main { max-width:880px; margin:0 auto; padding:24px 20px 80px; }
+  .intro { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 24px; margin-bottom:24px; }
+  .intro h2 { margin:0 0 6px; font-size:22px; }
+  .intro p { margin:4px 0; color:var(--muted); }
+  .intro ul { margin:10px 0 0; padding-left:20px; color:var(--muted); font-size:14px; }
+  section.sec { margin-top:32px; }
+  section.sec > h2 { font-size:13px; letter-spacing:.02em; color:var(--accent); margin:0 0 12px; padding-bottom:6px; border-bottom:2px solid var(--accent-soft); }
+  .q { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin-bottom:12px; }
+  .q.done { border-left:4px solid var(--accent); }
+  .q h3 { font-size:15px; margin:0 0 10px; font-weight:600; }
+  .q h3 .hint { font-weight:400; color:var(--muted); font-size:13px; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:5px 6px; border-radius:6px; cursor:pointer; }
+  .opt:hover { background:var(--accent-soft); }
+  .opt input[type=checkbox], .opt input[type=radio] { margin-top:4px; accent-color:var(--accent); width:16px; height:16px; flex:none; }
+  .opt .l { color:var(--muted); width:18px; flex:none; }
+  .opt input[type=text] { flex:1; min-width:140px; }
+  input[type=text], input[type=date], textarea { font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:100%; background:#fff; color:var(--ink); }
+  textarea { min-height:60px; resize:vertical; }
+  details.note { margin-top:8px; font-size:13px; color:var(--muted); }
+  details.note summary { cursor:pointer; }
+  details.note textarea { margin-top:6px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); }
+  th, td { border:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; font-size:14px; }
+  th { background:var(--accent-soft); font-weight:600; }
+  td.c { text-align:center; width:110px; }
+  .grid label { font-weight:600; font-size:14px; display:block; margin-bottom:4px; }
+  .sign { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .notebox { background:var(--accent-soft); border-radius:8px; padding:10px 14px; font-size:14px; margin-top:12px; }
+  #summary { display:none; }
+  .saved { font-size:12px; color:var(--muted); }
+  .rec .type { font-size:20px; font-weight:700; color:var(--accent); margin:0 0 4px; }
+  .rec h4 { margin:16px 0 6px; font-size:14px; }
+  .rec ul { margin:0; padding-left:20px; }
+  .rec .why { color:var(--muted); font-size:13px; }
+  .rec td.ph { white-space:nowrap; width:70px; }
+  .rec td.ref { color:var(--muted); font-size:12px; }
+
+  @media print {
+    @page { margin:16mm 14mm; }
+    body { background:#fff; font-size:11pt; }
+    header.top, main { display:none !important; }
+    #summary { display:block; }
+    #summary h1 { font-size:18pt; margin:0 0 2pt; }
+    #summary .meta { color:#555; font-size:9.5pt; margin-bottom:12pt; }
+    #summary h2 { font-size:12pt; margin:16pt 0 6pt; padding-bottom:3pt; border-bottom:1.5pt solid var(--accent); color:var(--accent); break-after:avoid; }
+    #summary .sq { margin:0 0 8pt; break-inside:avoid; }
+    #summary .sq b { display:block; }
+    #summary .sq ul { margin:2pt 0 0; padding-left:16pt; }
+    #summary .na { color:#999; font-style:italic; }
+    #summary .nt { color:#444; font-size:10pt; margin-top:2pt; }
+    #summary tr { break-inside:avoid; }
+    #summary th, #summary td { font-size:10pt; padding:4pt 6pt; }
+    #summary .result { break-before:page; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <h1>AI Assistant – Client Requirement Questionnaire</h1>
+    <span class="progress"><b id="pc">0</b> / <span id="pt">0</span> answered</span>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button type="button" id="reset">Clear all</button>
+    <button type="button" class="primary" id="pdf">Download PDF</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>AI Assistant – Client Requirement Questionnaire</h2>
+    <p><strong>Purpose:</strong> To understand the client's expectations for an AI assistant within the existing platform.</p>
+    <ul>
+      <li>Select the most appropriate option for each question. Questions marked “Select all applicable” allow several answers.</li>
+      <li>Use “Add details” under any question to provide additional information.</li>
+      <li>If you don't know the answer, select “Not sure – need your recommendation”. We will propose the best option and discuss it with you.</li>
+      <li>Your answers are saved automatically in this browser. When finished, click <strong>Download PDF</strong> and choose “Save as PDF”.</li>
+    </ul>
+  </div>
+  <form id="f" autocomplete="off"></form>
+  <section class="sec"><h2>RESULT: Client Needs and Build Plan</h2><div class="q rec" id="rec"></div></section>
+</main>
+
+<div id="summary"></div>
+
+<script>
+/* "# " = section, "?m " = multi-select, "? " = single-select, "?t " = free text.
+   Other lines are options; a trailing "__" adds a text box. */
+const DATA = `
+# 1. General Requirements
+?m What is the main purpose of introducing an AI assistant?
+Answer questions about Beldex.
+Explain investment schemes.
+Help affiliates manage their daily activities.
+Provide information about members and referrals.
+All of the above.
+? Who will use the AI assistant?
+Admin only.
+Regional agents only.
+Affiliates only.
+Admin, regional agents, and affiliates.
+? Where should the AI assistant be available?
+Inside the existing platform.
+As a separate website.
+As a mobile application.
+Both web and mobile platforms.
+? What languages should the AI assistant support?
+English only.
+English and Tamil.
+English, Tamil, and other regional languages.
+Other languages (please specify): __
+# 2. Beldex and Investment Scheme Information
+?m What information should the AI assistant provide about Beldex?
+General introduction and overview.
+Features and benefits.
+Technology and ecosystem.
+All available information.
+?m What information should it provide about investment schemes?
+Scheme details.
+Investment plans and eligibility.
+Referral and commission details.
+Payment and withdrawal information.
+All of the above.
+? How frequently does scheme information change?
+Rarely.
+Occasionally.
+Every month.
+Frequently.
+? Should the AI assistant explain the differences between various schemes?
+Yes.
+No.
+? Should it answer questions about expected returns or profits?
+Yes, using only officially approved information.
+Yes, with disclaimers and risk information.
+No, it should not discuss returns or profit predictions.
+? What should the AI assistant do if it does not know an answer?
+Inform the user that the information is unavailable.
+Direct the user to contact the admin.
+Refer the user to an official document or support contact.
+# 3. Existing Documents and Information
+?m Does the company have documents containing Beldex and scheme information?
+Yes, PDF documents.
+Yes, Word or Excel documents.
+Yes, website pages or online materials.
+Information is available in multiple formats.
+No formal documents are available.
+? Does the company have frequently asked questions (FAQs)?
+Yes.
+No.
+Some questions and answers are available.
+? Who will provide updated information when schemes or policies change?
+Admin.
+Regional agent.
+Company management.
+Another designated person: __
+? Should the AI assistant answer only from company-approved information when discussing company schemes and policies?
+Yes.
+No.
+It can also use general publicly available information, clearly identifying the source.
+# 4. Existing Platform and Member Information
+?m What information is currently maintained in the existing platform?
+Member details.
+Affiliate details.
+Referral information.
+Meeting and prospect details.
+Investment and conversion status.
+All of the above.
+?m What platform information should users be able to ask the AI assistant about?
+Their own member or affiliate details.
+Their referrals.
+Their meeting and prospect records.
+Investment conversion status.
+All information they are authorized to access.
+? Should the AI assistant provide individual member information?
+Yes, based on user access permissions.
+Admin only.
+No.
+? Should users be able to ask questions about their referral network?
+Yes, only their own referral network.
+Yes, including their entire team.
+Admin only.
+No.
+?m What summaries should the AI assistant provide?
+Total members.
+New referrals.
+Meetings completed.
+Prospects converted into investments.
+Pending follow-ups.
+All of the above, according to user permissions.
+? Should the AI assistant compare performance across different periods?
+Yes, daily, weekly, and monthly.
+Yes, monthly only.
+No.
+# 5. Meetings and Follow-ups
+? Should affiliates be able to ask the AI assistant about their meeting records?
+Yes.
+No.
+? Should the AI assistant help identify prospects who need follow-up?
+Yes.
+No.
+? Should users be able to add new meeting or prospect details through the AI assistant?
+Yes.
+No.
+Only with confirmation before saving.
+? Should users be able to update prospect status through the AI assistant?
+Yes, with confirmation.
+No, updates must be made through the existing platform.
+Admin approval is required.
+? Should the AI assistant provide reminders for pending follow-ups?
+Yes.
+No.
+Only when requested by the user.
+# 6. AI Assistant Behaviour
+? What type of responses should the AI assistant provide?
+Short and direct answers.
+Detailed explanations.
+Step-by-step guidance.
+A combination depending on the question.
+? Should the AI assistant suggest relevant next steps after answering a question?
+Yes.
+No.
+Only when requested.
+? Should the AI assistant remember the context of a conversation and allow follow-up questions?
+Yes.
+No.
+? Should the AI assistant provide recommendations based on platform activity?
+Yes, such as pending follow-ups and incomplete activities.
+Yes, including performance improvement suggestions.
+No, it should only provide factual information.
+# 7. Admin Monitoring and Management
+? Should the admin be able to monitor AI assistant usage?
+Yes, all user activity.
+Yes, only usage statistics.
+Yes, both usage statistics and conversation history, subject to privacy rules.
+?m What information should the admin dashboard display?
+Total number of AI conversations.
+Number of active users.
+Most frequently asked questions.
+Questions the AI could not answer.
+Usage by individual user or role.
+All of the above.
+? Should the admin be able to review conversations when necessary?
+Yes.
+No.
+Only when there is a support or compliance issue.
+? Should the admin be able to add, edit, or remove information used by the AI assistant?
+Yes.
+No.
+Only designated administrators.
+? Should the admin be able to disable AI access for a particular user or user group?
+Yes.
+No.
+# 8. AI Provider, Usage and Data Retention
+? Which AI provider do you prefer?
+OpenAI (GPT models).
+Google Gemini.
+Anthropic Claude.
+Open-source model hosted on our own servers.
+No preference; recommend the best option.
+Other: __
+? How many registered users are currently on the platform?
+Below 100.
+100–500.
+500–1,000.
+1,000–5,000.
+5,000–10,000.
+More than 10,000.
+? How many users are expected to use the AI assistant initially?
+Below 50.
+50–100.
+100–500.
+500–1,000.
+More than 1,000.
+All platform users.
+? Approximately how many questions will users ask the AI assistant per day?
+Below 100.
+100–500.
+500–1,000.
+1,000–5,000.
+More than 5,000.
+? How long should AI conversations be kept?
+Do not store; delete after the session ends.
+30 days.
+90 days.
+1 year.
+As per the company's data retention policy.
+# 9. Final Requirements
+? Is there anything else you expect the AI assistant to do that has not been covered above?
+No additional requirements.
+Yes (please describe): __
+`;
+
+const RESOURCES = [
+  'A walkthrough or demo of the existing platform',
+  'Available Beldex and investment scheme documents',
+  'Existing FAQs and support-related questions',
+  'A few examples of actual questions affiliates and admins commonly ask',
+  'Sample member, referral, meeting, and prospect records (sensitive information masked)',
+  'Any existing rules governing user permissions and admin access'
+];
+const RES_OPTS = ['Available', 'Will provide later', 'Not available'];
+const NOTE = 'The AI assistant should only display information that the logged-in user is authorized to access. Admin monitoring should be available through a dedicated dashboard, with appropriate privacy and access controls.';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L = i => String.fromCharCode(65 + i);
+
+// ---- parse DATA ----
+const sections = [];
+let n = 0;
+for (const raw of DATA.split('\n')) {
+  const line = raw.trim();
+  if (!line) continue;
+  if (line.startsWith('# ')) sections.push({ title: line.slice(2), qs: [] });
+  else if (line.startsWith('?')) {
+    const [tag, ...rest] = line.split(' ');
+    sections.at(-1).qs.push({ n: ++n, type: tag === '?m' ? 'checkbox' : tag === '?t' ? 'text' : 'radio', text: rest.join(' '), opts: [] });
+  } else sections.at(-1).qs.at(-1).opts.push({ text: line.replace(/\s*__$/, ''), other: line.endsWith('__') });
+}
+const allQs = sections.flatMap(s => s.qs);
+for (const q of allQs) if (q.type !== 'text') q.opts.push({ text: 'Not sure – need your recommendation.', unsure: true });
+
+// ---- render form ----
+let html = '';
+for (const s of sections) {
+  html += `<section class="sec"><h2>${esc(s.title)}</h2>`;
+  for (const q of s.qs) {
+    html += `<div class="q" id="q${q.n}"><h3>${q.n}. ${esc(q.text)}${q.type === 'checkbox' ? ' <span class="hint">(Select all applicable.)</span>' : ''}</h3>`;
+    q.opts.forEach((o, i) => {
+      html += `<label class="opt"><input type="${q.type}" name="q${q.n}" value="${L(i)}"><span class="l">${L(i)}.</span><span>${esc(o.text)}</span>` +
+        (o.other ? `<input type="text" name="q${q.n}_other" placeholder="Please specify" aria-label="Q${q.n} other">` : '') + `</label>`;
+    });
+    html += `<details class="note"><summary>Add details</summary><textarea name="q${q.n}_note" aria-label="Q${q.n} additional details"></textarea></details></div>`;
+  }
+  html += `</section>`;
+}
+html += `<section class="sec"><h2>Information Requested from the Client</h2>
+<p style="color:var(--muted);margin-top:0">Along with the completed questionnaire, please provide:</p>
+<table><thead><tr><th>Resource</th>${RES_OPTS.map(o => `<th class="c">${o}</th>`).join('')}</tr></thead><tbody>` +
+  RESOURCES.map((r, i) => `<tr><td>${i + 1}. ${esc(r)}</td>${RES_OPTS.map(o => `<td class="c"><input type="radio" name="res${i}" value="${o}" aria-label="${esc(r)}: ${o}"></td>`).join('')}</tr>`).join('') +
+  `</tbody></table><div class="notebox"><strong>Note:</strong> ${esc(NOTE)}</div></section>`;
+html += `<section class="sec"><h2>Client Confirmation</h2><div class="q grid"><div class="sign">
+   <div><label for="cn">Name</label><input type="text" id="cn" name="cname"></div>
+   <div><label for="cd">Designation</label><input type="text" id="cd" name="cdesig"></div>
+   <div><label for="cdt">Date</label><input type="date" id="cdt" name="cdate"></div></div></div></section>`;
+
+const form = document.getElementById('f');
+form.innerHTML = html;
+
+// ---- decision logic: client needs + what to build ----
+function decide(d) {
+  const has = (q, ...ls) => (d['q' + q] || []).some(l => ls.includes(l));
+  const any = q => (d['q' + q] || []).some(l => !allQs[q - 1].opts[l.charCodeAt(0) - 65]?.unsure);
+  const open = allQs.filter(q => (d['q' + q.n] || []).some(l => q.opts[l.charCodeAt(0) - 65]?.unsure));
+  if (!allQs.some(q => any(q.n))) return open.length ? { open, none: true } : null;
+
+  const know = has(1, 'A', 'B', 'E') || any(5) || any(6) || has(8, 'A');
+  const data = has(1, 'C', 'D', 'E') || any(16) || has(17, 'A', 'B') || has(18, 'A', 'B', 'C') || any(19) || has(21, 'A') || has(22, 'A');
+  const reports = any(19) || has(20, 'A', 'B');
+  const write = has(23, 'A', 'C') || has(24, 'A', 'C');
+  const remind = has(25, 'A', 'C');
+  const insight = has(29, 'A', 'B') || has(27, 'A', 'C');
+  const act = write || remind;
+
+  let type, desc;
+  if (act) { type = 'Hybrid AI Assistant (Knowledge + Platform Data + Actions)'; desc = 'Answers from approved documents, reads the user\'s own platform data, and creates or updates records' + (remind ? ' and reminders' : '') + ' with confirmation.'; }
+  else if (know && data) { type = 'Knowledge + Platform Data Assistant'; desc = 'Answers Beldex and scheme questions from approved documents, and answers personal questions from live platform data (read-only).'; }
+  else if (data) { type = 'Platform Data Assistant'; desc = 'Read-only assistant that answers questions about the user\'s own members, referrals, meetings and conversions.'; }
+  else if (know) { type = 'Knowledge Assistant (Document-based)'; desc = 'Answers Beldex and scheme questions only from company-approved documents and FAQs.'; }
+  else { type = 'Basic AI Assistant'; desc = 'General Q&A with company instructions; no document or data integration selected yet.'; }
+
+  // [module, details, question refs, phase]
+  const B = [];
+  const where = has(3, 'D') ? 'web and mobile (shared API, two front ends)' : has(3, 'C') ? 'mobile app' : has(3, 'B') ? 'separate website' : 'embedded widget inside the existing platform';
+  B.push(['Chat interface', `Chat UI as ${where}; ${has(26, 'D') ? 'adaptive' : has(26, 'A') ? 'short' : has(26, 'B') ? 'detailed' : has(26, 'C') ? 'step-by-step' : 'default'} response style${has(28, 'A') ? ', follow-up questions within a conversation' : ''}.`, 'Q3, Q26, Q28', 1]);
+  B.push(['AI service (backend)', 'Separate service that calls the LLM API, holds the system rules and company terminology, and keeps conversation context' + (has(28, 'A') ? '' : ' (single-turn only)') + '.', 'Q26, Q28', 1]);
+  B.push(['Authentication and access control', 'Reuse the platform login (token passed to the AI service); every answer limited to what the logged-in user may see' + (has(2, 'D') ? '; roles: admin, regional agent, affiliate' : '') + '.', 'Q2, Q17, Q18, Note', 1]);
+  if (know) {
+    const fmts = [has(11, 'A', 'D') && 'PDF', has(11, 'B', 'D') && 'Word/Excel', has(11, 'C', 'D') && 'web pages', has(12, 'A', 'C') && 'existing FAQs'].filter(Boolean).join(', ');
+    const src = has(11, 'E') ? 'no formal documents exist, so content must be written first (start from FAQs)' : fmts ? 'ingest ' + fmts : 'document sources to be confirmed';
+    B.push(['Knowledge base (RAG)', `Document ingestion, search and grounded answers with sources; ${src}${has(8, 'A') ? '; scheme comparison' : ''}${has(14, 'A') ? '; answers from approved content only' : has(14, 'C') ? '; public info allowed with source labels' : ''}.`, 'Q5, Q6, Q8, Q11, Q12, Q14', 1]);
+    if (has(33, 'A', 'C') || has(7, 'C', 'D'))
+      B.push(['Knowledge management (admin)', `Upload, edit and remove documents with automatic re-indexing${has(33, 'C') ? '; restricted to designated administrators' : ''}${has(7, 'C', 'D') ? '; needed because scheme info changes often' : ''}.`, 'Q7, Q13, Q33', 1]);
+  }
+  B.push(['Safety and compliance rules', [
+    has(9, 'A') ? 'returns discussed only from approved figures' : has(9, 'B') ? 'returns answers carry disclaimers and risk notes' : has(9, 'C') ? 'block all return/profit predictions' : 'no investment advice',
+    has(10, 'A') ? 'say "information unavailable" when unsure' : has(10, 'B') ? 'hand off to admin when unsure' : has(10, 'C') ? 'point to official document or support contact when unsure' : 'safe fallback when unsure'
+  ].join('; ') + '.', 'Q9, Q10, Q14', 1]);
+  if (data) {
+    const what = has(16, 'E') ? 'all data the user is authorized to see' : [has(16, 'A') && 'own profile', has(16, 'B') && 'referrals', (has(16, 'C') || has(21, 'A')) && 'meetings and prospects', has(16, 'D') && 'conversion status'].filter(Boolean).join(', ') || 'platform records';
+    B.push(['Platform data connector (read-only)', `API tools the AI calls to fetch ${what}${has(18, 'B') ? '; includes downline team hierarchy' : has(18, 'A') ? '; own referral network only' : ''}. Requires platform APIs (confirm during demo).`, 'Q15, Q16, Q17, Q18, Q21', 2]);
+  }
+  if (reports) B.push(['Summaries and performance', `On-demand summaries (${has(19, 'F') ? 'members, referrals, meetings, conversions, follow-ups' : (d.q19 || []).map(l => allQs[18].opts[l.charCodeAt(0) - 65]?.text.replace('.', '')).filter(t => t && !/Not sure/.test(t)).join(', ').toLowerCase() || 'key counts'})${has(20, 'A') ? '; daily/weekly/monthly comparison' : has(20, 'B') ? '; month-over-month comparison' : ''}.`, 'Q19, Q20', 2]);
+  if (has(22, 'A') || insight) B.push(['Follow-up and next-step suggestions', [has(22, 'A') && 'flag prospects needing follow-up', has(29, 'A', 'B') && 'highlight incomplete activities', has(29, 'B') && 'performance improvement tips', has(27, 'A') ? 'suggest next steps after answers' : has(27, 'C') && 'next steps on request'].filter(Boolean).join('; ') + '.', 'Q22, Q27, Q29', 2]);
+  if (write) B.push(['Write actions', [has(23, 'A', 'C') && 'add meeting/prospect details from chat', has(24, 'A', 'C') && 'update prospect status'].filter(Boolean).join('; ') + `; ${has(24, 'C') ? 'admin approval queue before saving status changes' : 'user confirms before anything is saved'}. Requires write APIs.`, 'Q23, Q24', 3]);
+  if (remind) B.push(['Follow-up reminders', has(25, 'A') ? 'Scheduled job that sends reminders for pending follow-ups (in-app/notification).' : 'Reminders created only when the user asks; no scheduler needed.', 'Q25', 3]);
+  if (has(30, 'A', 'B', 'C') || any(31) || has(32, 'A', 'C') || has(34, 'A')) {
+    const m = has(31, 'F') ? 'conversations, active users, top questions, unanswered questions, usage by user/role' : (d.q31 || []).map(l => allQs[30].opts[l.charCodeAt(0) - 65]?.text.replace('.', '')).filter(t => t && !/Not sure/.test(t)).join(', ').toLowerCase() || 'usage statistics';
+    B.push(['Admin dashboard', `Shows ${m}${has(32, 'A') ? '; conversation review' : has(32, 'C') ? '; conversation review only for support/compliance cases (audit-logged)' : ''}${has(34, 'A') ? '; enable/disable AI per user or group' : ''}.`, 'Q30–Q34', 2]);
+  }
+  // ---- AI model and hosting (Q35) ----
+  const pick = q => { const l = (d['q' + q] || [])[0], o = l && allQs[q - 1].opts[l.charCodeAt(0) - 65]; return o && !o.unsure ? o.text.replace(/\.$/, '') : ''; };
+  const tamil = has(4, 'B', 'C') ? ' Test Tamil answer quality before final selection.' : '';
+  let model;
+  if (has(35, 'A', 'B', 'C')) model = `Hosted ${pick(35)} API: no GPU servers needed, pay per use. Client data is sent to the provider, so use a business plan that does not train on client data and confirm the client accepts this.${tamil}`;
+  else if (has(35, 'D')) model = 'Self-hosted open-source model (e.g. Llama, Qwen, Mistral) on a private GPU server: data stays private, but higher fixed monthly cost and more setup and maintenance; answer quality is usually below top hosted models.' + tamil;
+  else if (has(35, 'F')) model = `Client prefers ${d.q35_other?.[0] || 'another provider'}; confirm it supports tool calling, document search and the required languages before committing.`;
+  else model = 'Recommended: hosted LLM API from a major provider (Anthropic Claude, OpenAI or Google Gemini). Compare two providers on real Beldex questions in phase 1 and choose on answer quality and cost.' + tamil;
+
+  // ---- usage and running cost (Q36–Q38) ----
+  let tier = has(38, 'A', 'B') ? 'Low' : has(38, 'C', 'D') ? 'Medium' : has(38, 'E') ? 'High' : '';
+  if (!tier && any(37)) tier = has(37, 'A', 'B', 'C') ? 'Low' : has(37, 'D') ? 'Medium' : has(36, 'E', 'F') ? 'High' : 'Medium';
+  const usageFacts = [pick(36) && pick(36) + ' registered users', pick(37) && (has(37, 'F') ? 'all platform users expected to use AI' : pick(37) + ' expected AI users'), pick(38) && pick(38) + ' questions per day'].filter(Boolean).join(' · ');
+  const usage = !tier ? 'Usage not given yet; needed to size the server and estimate running cost.'
+    : tier === 'Low' ? 'Low load: one small server for the AI service; low monthly LLM usage cost. Basic per-user limits are enough.'
+    : tier === 'Medium' ? 'Medium load: per-user rate limits, caching for common questions (e.g. scheme FAQs), and monthly cost monitoring with alerts.'
+    : 'High load: auto-scaling AI service, response caching, a cheaper/faster model for simple questions, usage budgets per role and cost alerts.' + (has(35, 'D') ? ' Self-hosting at this volume needs multiple GPUs; plan capacity for peak hours.' : '');
+  if (tier === 'Medium' || tier === 'High') B.push(['Usage limits and cost monitoring', `Rate limits, caching and LLM cost tracking for ${tier.toLowerCase()} load.`, 'Q36–Q38', 2]);
+
+  // ---- conversation retention (Q39) ----
+  const conflicts = [];
+  const needsLogs = has(30, 'A', 'C') || has(32, 'A', 'C') || has(31, 'C', 'D', 'F');
+  const retention = has(39, 'A') ? 'Conversations are not stored after the session ends.'
+    : has(39, 'B', 'C', 'D') ? `Keep conversations for ${pick(39).toLowerCase()}, then delete automatically (scheduled clean-up job).`
+    : has(39, 'E') ? 'Follow the company data retention policy (client to share the policy document).'
+    : 'Retention period not decided; needed before conversations can be stored.';
+  if (has(39, 'A') && needsLogs) conflicts.push('Q39 says do not store conversations, but Q30–Q32 ask for conversation history, frequent questions or unanswered questions. Suggested fix: store only anonymised questions (no user details) for the dashboard.');
+  if (has(39, 'A') && has(28, 'A')) conflicts.push('Q39 says do not store conversations: follow-up questions (Q28) will work only within the current session.');
+  if (needsLogs || has(39, 'B', 'C', 'D', 'E'))
+    B.push(['Conversation logging', has(39, 'A') ? 'Anonymised question log only (no full conversations), to power frequent and unanswered questions.' : `Store conversations and unanswered questions with privacy controls; ${has(39, 'B', 'C', 'D') ? 'auto-delete after ' + pick(39).toLowerCase() : has(39, 'E') ? 'retention per company policy' : 'retention period to be agreed'}.`, 'Q30–Q32, Q39', 2]);
+  if (has(4, 'B', 'C', 'D')) B.push(['Multilingual support', `Answers in ${has(4, 'B') ? 'English and Tamil' : has(4, 'C') ? 'English, Tamil and regional languages' : 'English + ' + (d.q4_other?.[0] || 'requested languages')}; documents may stay in English.`, 'Q4', has(4, 'B') ? 1 : 2]);
+  if (has(40, 'B')) B.push(['Additional requirement', (d.q40_other?.[0] || 'Described by client') + ' (to be scoped).', 'Q40', 3]);
+
+  const needs = [];
+  if (know) needs.push('Reliable answers about Beldex and investment schemes from approved content');
+  if (data) needs.push('Personal answers about their own members, referrals, meetings and conversions');
+  if (reports) needs.push('Quick activity and performance summaries');
+  if (has(22, 'A') || insight) needs.push('Help spotting follow-ups and next steps');
+  if (act) needs.push('Record meetings/prospects and manage follow-ups from the chat');
+  if (has(30, 'A', 'B', 'C') || has(34, 'A')) needs.push('Admin control and visibility over AI usage');
+
+  const missing = RESOURCES.filter((r, i) => (d['res' + i] || [])[0] === 'Not available');
+  return { type, desc, needs, build: B, open, missing, model, tier, usage, usageFacts, retention, conflicts };
+}
+
+function recHTML(d) {
+  const r = decide(d);
+  if (!r) return '<p class="why">Answer the questions above to see the client needs and build plan.</p>';
+  const openHTML = r.open.length ? `<h4>Open items: client unsure, our recommendation needed (${r.open.length})</h4><ul>${r.open.map(q => `<li>Q${q.n}. ${esc(q.text)}</li>`).join('')}</ul>` : '';
+  if (r.none) return `<p class="type">To be decided: technical recommendation required</p><p>All answers so far are "Not sure". Suggested start: a document-based knowledge assistant inside the existing platform, then add platform data in phase 2.</p>${openHTML}`;
+  const phases = ['Phase 1: Knowledge assistant', 'Phase 2: Platform data, insights and admin', 'Phase 3: Actions and automation'];
+  return `<h4>What the client needs</h4><p class="type">${esc(r.type)}</p><p>${esc(r.desc)}</p>
+    ${r.needs.length ? `<ul>${r.needs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <h4>What we need to build (${r.build.length} modules)</h4>
+    <table><thead><tr><th>Phase</th><th>Module</th><th>Scope</th><th>Based on</th></tr></thead><tbody>` +
+    r.build.sort((a, b) => a[3] - b[3]).map(([m, s, ref, p]) => `<tr><td class="ph">${p}</td><td><strong>${esc(m)}</strong></td><td>${esc(s)}</td><td class="ref">${esc(ref)}</td></tr>`).join('') +
+    `</tbody></table><p class="why">${phases.filter((_, i) => r.build.some(b => b[3] === i + 1)).join(' → ')}</p>
+    <h4>AI model and hosting</h4><p>${esc(r.model)}</p>
+    <h4>Expected usage and running cost${r.tier ? ': ' + r.tier : ''}</h4>${r.usageFacts ? `<p class="why">${esc(r.usageFacts)}</p>` : ''}<p>${esc(r.usage)}</p>
+    <h4>Conversation retention</h4><p>${esc(r.retention)}</p>
+    ${r.conflicts.length ? `<h4>Conflicts to resolve with the client</h4><ul>${r.conflicts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${openHTML}
+    ${r.missing.length ? `<h4>Blocked or at risk: client cannot provide</h4><ul>${r.missing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <p class="why">Indicative plan generated from the answers above; final scope and architecture to be confirmed after the platform demo and technical review.</p>`;
+}
+
+// ---- state ----
+const KEY = 'beldex-ai-assistant-questionnaire-v3';
+function collect() {
+  const d = {};
+  for (const [k, v] of new FormData(form)) if (v !== '') (d[k] ||= []).push(v);
+  return d;
+}
+function restore(d) {
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    const v = d[el.name] || [];
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = v.includes(el.value);
+    else el.value = v[0] || '';
+  }
+  form.querySelectorAll('details.note').forEach(dt => { if (dt.querySelector('textarea').value) dt.open = true; });
+}
+function refresh(d) {
+  let c = 0;
+  for (const q of allQs) {
+    const done = !!d['q' + q.n];
+    document.getElementById('q' + q.n).classList.toggle('done', done);
+    c += done;
+  }
+  document.getElementById('pc').textContent = c;
+  document.getElementById('rec').innerHTML = recHTML(d);
+}
+let t;
+function save() {
+  const d = collect();
+  localStorage.setItem(KEY, JSON.stringify(d));
+  refresh(d);
+  const s = document.getElementById('saved');
+  s.textContent = 'Saved';
+  clearTimeout(t); t = setTimeout(() => s.textContent = '', 1200);
+}
+document.getElementById('pt').textContent = allQs.length;
+const initial = JSON.parse(localStorage.getItem(KEY) || '{}');
+restore(initial); refresh(initial);
+form.addEventListener('input', save);
+form.addEventListener('change', save);
+document.getElementById('reset').onclick = () => {
+  if (!confirm('Clear all answers? This cannot be undone.')) return;
+  localStorage.removeItem(KEY); location.reload();
+};
+
+// ---- PDF summary ----
+function buildSummary() {
+  const d = collect();
+  const val = k => (d[k] || []).join(', ');
+  let h = `<h1>AI Assistant – Client Requirement Questionnaire</h1>
+    <div class="meta">Beldex platform · Responses${val('cname') ? ' from ' + esc(val('cname')) : ''}${val('cdesig') ? ', ' + esc(val('cdesig')) : ''} · ${esc(val('cdate') || new Date().toISOString().slice(0, 10))}<br>
+    ${document.getElementById('pc').textContent} of ${allQs.length} questions answered</div>`;
+  for (const s of sections) {
+    h += `<h2>${esc(s.title)}</h2>`;
+    for (const q of s.qs) {
+      const picked = d['q' + q.n] || [], note = val('q' + q.n + '_note');
+      h += `<div class="sq"><b>${q.n}. ${esc(q.text)}</b>` + (picked.length
+        ? '<ul>' + picked.map(l => { const o = q.opts[l.charCodeAt(0) - 65]; return `<li>${l}. ${esc(o.text)}${o.other && val('q' + q.n + '_other') ? ' ' + esc(val('q' + q.n + '_other')) : ''}</li>`; }).join('') + '</ul>'
+        : '<div class="na">Not answered</div>') + (note ? `<div class="nt">Details: ${esc(note)}</div>` : '') + `</div>`;
+    }
+  }
+  h += `<h2>Information Requested from the Client</h2><table><thead><tr><th>Resource</th><th>Status</th></tr></thead><tbody>` +
+    RESOURCES.map((r, i) => `<tr><td>${i + 1}. ${esc(r)}</td><td>${esc(val('res' + i)) || '<span class="na">Not specified</span>'}</td></tr>`).join('') +
+    `</tbody></table><p class="nt"><strong>Note:</strong> ${esc(NOTE)}</p>`;
+  h += `<h2>Client Confirmation</h2><table><tbody><tr><th style="width:30%">Name</th><td>${esc(val('cname'))}</td></tr><tr><th>Designation</th><td>${esc(val('cdesig'))}</td></tr><tr><th>Date</th><td>${esc(val('cdate'))}</td></tr></tbody></table>`;
+  h += `<div class="result"><h2>RESULT: Client Needs and Build Plan</h2><div class="rec">${recHTML(d)}</div></div>`;
+  document.getElementById('summary').innerHTML = h;
+}
+window.addEventListener('beforeprint', buildSummary);
+document.getElementById('pdf').onclick = () => {
+  const old = document.title, who = (collect().cname || [''])[0];
+  document.title = 'Beldex AI Assistant Requirements' + (who ? ' - ' + who : '');
+  buildSummary(); window.print();
+  document.title = old;
+};
+</script>
+</body>
+</html>
